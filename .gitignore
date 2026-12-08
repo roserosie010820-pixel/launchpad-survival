@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+# Env (NEVER commit real keys)
+.env
+.env.local
+# Build
+dist/
+build/
+# Logs (endpoint-chain run logs; not committed)
+logs/
+# OS
+.DS_Store
