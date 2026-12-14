@@ -44,11 +44,14 @@ export const MEGAFILTER_CHECKS = "good_gt_score";
  */
 export const LAUNCHPAD_BY_DEX_ID: Record<string, string> = {
   "pump-fun-amm": "pump.fun",
+  "pumpswap": "pump.fun",
   "pump-fun": "pump.fun",
   "raydium-launchlab": "Raydium LaunchLab",
   "raydium": "Raydium",
+  "raydium-clmm": "Raydium",
   "meteora": "Meteora",
   "meteora-dlmm": "Meteora",
+  "meteora-damm-v2": "Meteora",
   "orca": "Orca",
 };
 

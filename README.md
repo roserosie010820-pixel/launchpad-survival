@@ -78,3 +78,20 @@ Real running screenshots will be added here once the API key is placed in `.env`
 
 - Implementation ① (2026-12-08): skeleton + endpoint-chain runner + dashboard + report generator. Endpoint chain not yet run — waiting for the shared Analyst key to be placed in `.env` via the secure channel.
 - Hackathon: CoinGecko API × Superteam Solana, Long Tail: Analytics, Data & Media. Submission deadline 2026-12-15 23:59 UTC (internal line 2026-12-15 20:00 CST).
+
+## Live snapshot (implementation ②, 2026-12-14)
+
+```bash
+cp .env.example .env   # shared Analyst key, never committed
+npm run serve          # http://127.0.0.1:5173/
+npm run report         # writes reports/weekly-YYYY-MM-DD.md from live data
+```
+
+Alive-now snapshot: 100 pools meeting both survival thresholds (megafilter
+5 pages) grouped by launchpad with age structure (<7d / 7–30d / 30d+),
+median reserve/volume, plus fresh-launch counts (new_pools 3 pages).
+Honest method note: the API has no launched-in-window denominator and
+OHLCV carries no reserve history, so no historical survival % is invented;
+long-lived share (30d+) is the staying-power metric. Example finding
+2026-12-14: pump.fun has the most alive pools (30) but only 37% are 30d+,
+vs Raydium 96% and Meteora/Orca 100%.

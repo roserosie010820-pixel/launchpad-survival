@@ -10,6 +10,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { CACHE_TTL_MS, SERVE_PORT } from "./config.ts";
 import { apiKey, cgGet, loadEnv } from "./coingecko.ts";
+import { buildSnapshot } from "./snapshot.ts";
 
 const PUBLIC_DIR = new URL("../public/", import.meta.url).pathname;
 const MIME: Record<string, string> = {
@@ -69,6 +70,14 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       });
       const r = await cachedCg(`/onchain/pools/megafilter?${q.toString()}`);
       send(res, r.status, r.body, MIME[".json"]);
+      return;
+    }
+    if (url.pathname === "/api/survival") {
+      const hit = cache.get("survival");
+      if (hit && Date.now() - hit.at < CACHE_TTL_MS) { send(res, 200, hit.body, MIME[".json"]); return; }
+      const body = JSON.stringify(await buildSnapshot());
+      cache.set("survival", { at: Date.now(), body });
+      send(res, 200, body, MIME[".json"]);
       return;
     }
     // Static files.

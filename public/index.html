@@ -3,74 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launchpad Survival — Solana</title>
+<title>Launchpad Survival — which Solana launchpads' tokens stay alive</title>
 <style>
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0 auto; max-width: 960px; padding: 24px; color: #111; background: #fff; }
-  h1 { font-size: 28px; margin: 0 0 4px; }
-  .sub { color: #555; margin: 0 0 16px; }
-  .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 12px 0; }
-  .attribution { font-size: 10pt; color: #555; margin-top: 24px; }
-  .attribution strong { color: #111; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-  .muted { color: #666; font-size: 13px; }
-  .insight { background: #f6f6f6; border-left: 3px solid #888; padding: 8px 12px; margin: 8px 0; }
+  :root{--bg:#0a0e14;--panel:#11161f;--panel2:#161c28;--line:#232b3a;--text:#e6edf3;--muted:#8b949e;--green:#14f195;--purple:#9945ff;--amber:#ffb454}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 400px at 85% -10%,rgba(20,241,149,.12),transparent),radial-gradient(700px 380px at 0% 0%,rgba(153,69,255,.16),transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+  .kicker{color:var(--green);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  h1{font-size:34px;margin:6px 0 8px}
+  .sub{color:var(--muted);max-width:760px;line-height:1.55;margin:0 0 18px}
+  .def{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;padding:14px 16px;line-height:1.6;font-size:14px}
+  .meta{color:var(--muted);font-size:13px;margin:14px 2px}.meta b{color:var(--text)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h2{margin:0 0 2px;font-size:20px}
+  .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+  .big small{font-size:13px;color:var(--muted);font-weight:500}
+  .bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#0d1117;border:1px solid var(--line);margin:12px 0 6px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:9px}
+  .stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat .v{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+  .insight{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+  .panel h2{margin:0 0 4px;font-size:19px}
+  .note{color:var(--muted);font-size:13px;line-height:1.65;margin-top:18px}
+  .attr{font-size:11px;color:var(--muted);margin-top:22px}
+  .err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.4);color:#ffb3b3;border-radius:12px;padding:14px}
+  .loading{color:var(--muted);text-align:center;padding:36px 0}
 </style>
 </head>
 <body>
-<h1>Launchpad Survival</h1>
-<p class="sub">Which Solana launchpad's tokens are still alive after 7 / 30 days — by real liquidity, not by how many were issued.</p>
-
-<div class="card">
-  <strong>Survival definition (frozen):</strong> a token survives at day 7 / day 30 iff its pool has
-  reserve ≥ $50,000 <em>and</em> 24h volume ≥ $100,000 at that checkpoint.
-  Both conditions are required. Survival rates are computed by this project, not a CoinGecko field.
+<div class="wrap">
+  <div class="kicker">Solana · Launchpad research · Live data</div>
+  <h1>Launchpad Survival</h1>
+  <p class="sub">Which Solana launchpad's tokens are still alive — measured by real liquidity, not by how many were issued. A pool counts as <b>alive</b> only if it clears both bars right now.</p>
+  <div class="def"><b>Survival definition (frozen):</b> reserve ≥ <b>$50,000</b> <em>and</em> 24h volume ≥ <b>$100,000</b>. Both required. Age structure then shows staying power: how many alive pools have already survived 7+ / 30+ days. Computed by this project, not a CoinGecko field.</div>
+  <p class="meta" id="meta">Loading live snapshot…</p>
+  <div id="out"><div class="loading">Sampling alive pools from CoinGecko megafilter…</div></div>
+  <p class="note"><b>Method, honestly:</b> the API has no "all tokens launched in a window" denominator, and OHLCV history carries volume but not reserve — so a historical day-30 survival % cannot be re-checked and we don't invent one. This is an alive-now snapshot (megafilter, 5 pages) plus fresh-launch counts (new_pools, 3 pages), cached 15 minutes. Same query, same result — re-run it yourself. A token belongs to the launchpad of its pool's DEX; unattributable pools are labelled "unknown", never force-assigned. The auto weekly report (<code>npm run report</code>) is generated from the same live snapshot.</p>
+  <p class="attr">Powered by CoinGecko · Data by Coingecko API · Endpoints: pools/megafilter, networks/solana/new_pools</p>
 </div>
-
-<div class="card">
-  <strong>Data window:</strong> <span id="window">loading…</span><br>
-  <strong>Last updated:</strong> <span id="updated">loading…</span> (cache: 15 minutes)<br>
-  <span class="muted">Same query, same result — every number can be re-checked against the CoinGecko API.</span>
-</div>
-
-<div class="card">
-  <h2>Survival by launchpad</h2>
-  <table>
-    <thead><tr><th>Launchpad</th><th>Tokens</th><th>7-day survival</th><th>30-day survival</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="4">Loading live data…</td></tr></tbody>
-  </table>
-  <div id="insights"></div>
-</div>
-
-<div class="card">
-  <h2>Weekly report</h2>
-  <p>The auto weekly report is generated by the tool from live data (see <code>reports/</code> in the repo). It is a file, not a hand-written article.</p>
-  <p id="report-link" class="muted">No report generated yet — run <code>npm run report</code> after the API key is set.</p>
-</div>
-
-<p class="attribution"><strong>Powered by CoinGecko</strong> · Data by Coingecko API</p>
-<p class="muted">Attribution rule: a token belongs to the launchpad of the pool where it first appeared. Unattributable tokens are labelled "unknown", never force-assigned. Launchpads with fewer than 20 tokens are flagged "small sample, indicative only".</p>
-
 <script>
-async function load() {
-  const health = await fetch('/api/health').then(r => r.json());
-  if (health.key === 'missing') {
-    document.getElementById('rows').innerHTML = '<tr><td colspan="4">No data yet — the CoinGecko API key is not set. Copy .env.example to .env and add the shared Analyst key, then restart the server.</td></tr>';
-    document.getElementById('window').textContent = '—';
-    document.getElementById('updated').textContent = '—';
-    return;
+const $ = id => document.getElementById(id);
+const fmtBig = n => "$" + (n>=1e6 ? (n/1e6).toFixed(2)+"M" : n>=1e3 ? (n/1e3).toFixed(1)+"K" : Math.round(n));
+async function load(){
+  try{
+    const r = await fetch("/api/survival");
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    $("meta").innerHTML = `Sample: <b>${d.sampleSize} alive pools</b> · <b>${d.freshSampleSize} fresh launches</b> · generated ${new Date(d.generatedAt).toLocaleString()} · cached 15 min`;
+    const cards = d.launchpads.map(l=>{
+      const tot = Math.max(1,l.alivePools);
+      const w = n => (n/tot*100).toFixed(1)+"%";
+      return `<article class="card">
+        <h2>${l.launchpad}</h2>
+        <div class="big">${l.alivePools} <small>pools alive now</small></div>
+        <div class="bar"><i style="width:${w(l.ageUnder7d)};background:var(--amber)"></i><i style="width:${w(l.age7to30d)};background:var(--purple)"></i><i style="width:${w(l.ageOver30d)};background:var(--green)"></i></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--amber)"></i>&lt;7d: ${l.ageUnder7d}</span>
+          <span><i class="dot" style="background:var(--purple)"></i>7–30d: ${l.age7to30d}</span>
+          <span><i class="dot" style="background:var(--green)"></i>30d+: ${l.ageOver30d} (${l.longLivedSharePct.toFixed(0)}%)</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="k">Median reserve</div><div class="v">${fmtBig(l.medianReserveUsd)}</div></div>
+          <div class="stat"><div class="k">Median vol 24h</div><div class="v">${fmtBig(l.medianVolume24hUsd)}</div></div>
+          <div class="stat"><div class="k">Fresh launches</div><div class="v">${l.freshLaunches}</div></div>
+        </div>
+        <p class="insight">${l.insight}</p>
+      </article>`;
+    }).join("");
+    const rows = d.topPools.map(p=>`<tr><td>${p.name}</td><td>${p.launchpad}</td><td>${fmtBig(p.reserveUsd)}</td><td>${fmtBig(p.volume24hUsd)}</td><td>${p.ageDays}d</td></tr>`).join("");
+    $("out").innerHTML = `<div class="grid">${cards}</div>
+      <div class="panel"><h2>Top alive pools by 24h volume</h2>
+      <table><thead><tr><th>Pool</th><th>Launchpad</th><th>Reserve</th><th>Volume 24h</th><th>Age</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(e){
+    $("out").innerHTML = `<div class="err">Could not load live data: ${e.message}. Check COINGECKO_API_KEY in .env and restart the server.</div>`;
+    $("meta").textContent = "";
   }
-  const data = await fetch('/api/megafilter').then(r => r.json());
-  const pools = (data.data || []).slice(0, 20);
-  document.getElementById('window').textContent = 'latest megafilter page (newest pools first)';
-  document.getElementById('updated').textContent = new Date().toISOString();
-  document.getElementById('rows').innerHTML = pools.map(p => {
-    const a = p.attributes || {};
-    return '<tr><td>' + (a.name || p.id || '—') + '</td><td>—</td><td>—</td><td>—</td></tr>';
-  }).join('') || '<tr><td colspan="4">No pools returned.</td></tr>';
-  document.getElementById('insights').innerHTML =
-    '<div class="insight">What this means: this page shows the newest pools passing the survival thresholds. ' +
-    'Per-launchpad 7-day / 30-day survival rates appear once implementation ② wires OHLCV history into the cohort — no rates are shown until they are computed from real data.</div>';
 }
 load();
 </script>
